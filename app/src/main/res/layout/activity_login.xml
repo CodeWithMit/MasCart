@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".activities.LoginActivity"
+    android:fillViewport="true"
+  >
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center">
+        <TextView
+
+            style="@style/TextviewTitle"
+            android:text="@string/login_title"
+            android:gravity="center"/>
+
+        <TextView
+            style="@style/TextViewSubtitle"
+            android:gravity="center"
+            android:text="@string/login_subtitle"
+            />
+
+        <EditText
+            android:layout_marginTop="24dp"
+            android:drawableStart="@drawable/ic_email"
+            style="@style/AuthInput"
+            android:hint="@string/email"
+            android:id="@+id/etLoginEmail"
+            android:inputType="textEmailAddress" />
+
+        <EditText
+            android:layout_marginTop="10dp"
+            style="@style/AuthInput"
+            android:hint="@string/password"
+            android:id="@+id/etLoginPassword"
+            android:drawableStart="@drawable/ic_lock"
+            android:inputType="textPassword" />
+
+        <TextView
+            android:layout_marginTop="24dp"
+            android:id="@+id/tvForgotPassword"
+            android:textColor="@color/primary_blue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/forgot_password"
+            android:layout_marginEnd="12sp"
+            android:gravity="end"/>
+
+        <Button
+            android:id="@+id/btnLogin"
+            style="@style/AuthButton"
+            android:layout_marginTop="24dp"
+            android:minHeight="48dp"
+            android:text="@string/sign_in"
+            app:backgroundTint="@null" />
+        <TextView
+            android:layout_marginTop="24dp"
+            android:id="@+id/tvGoToSignUp"
+            android:layout_height="wrap_content"
+            android:layout_width="match_parent"
+            android:text="@string/create_new_account"
+            android:gravity="center"/>
+    </LinearLayout>
+
+
+</ScrollView>
