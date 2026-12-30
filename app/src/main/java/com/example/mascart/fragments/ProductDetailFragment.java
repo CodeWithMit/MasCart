@@ -27,6 +27,7 @@ import com.example.mascart.utils.Ui;
 
 public class ProductDetailFragment extends Fragment {
 
+    public static final String RESULT_WISHLIST_UPDATED = "result_wishlist_updated";
     private static final String ARG_PRODUCT_ID = "product_id";
 
     private FragmentProductDetailBinding binding;
@@ -83,6 +84,7 @@ public class ProductDetailFragment extends Fragment {
 
             isWishlist = dbHelper.toggleWishlist(userId, productId);
             updateWishlistIcon();
+            getParentFragmentManager().setFragmentResult(RESULT_WISHLIST_UPDATED, new Bundle());
 
             String message = isWishlist ? "Added To Wishlist!" : "Removed From Wishlist";
             Ui.toast(requireContext(), message);

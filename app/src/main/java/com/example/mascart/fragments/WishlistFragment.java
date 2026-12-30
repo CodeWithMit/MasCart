@@ -1,5 +1,6 @@
 package com.example.mascart.fragments;
 
+import android.annotation.SuppressLint;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -26,6 +27,7 @@ public class WishlistFragment extends Fragment {
     private FragmentWishlistBinding binding;
     private final ArrayList<Product> products = new ArrayList<>();
     private DBHelper dbHelper;
+    private WishlistAdapter adapter;
     private int userId = -1;
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -46,14 +48,34 @@ public class WishlistFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        binding.wishlistRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+        adapter = new WishlistAdapter(requireContext(), products);
+        binding.wishlistRecyclerView.setAdapter(adapter);
+        refreshWishlist();
+
+        getParentFragmentManager().setFragmentResultListener(
+                ProductDetailFragment.RESULT_WISHLIST_UPDATED,
+                getViewLifecycleOwner(),
+                (requestKey, bundle) -> refreshWishlist()
+        );
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        refreshWishlist();
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    private void refreshWishlist() {
+        if (binding == null || adapter == null) {
+            return;
+        }
         products.clear();
         if (userId != -1) {
             products.addAll(dbHelper.getWishlistProducts(userId));
         }
-
-        binding.wishlistRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-        WishlistAdapter adapter = new WishlistAdapter(requireContext(), products);
-        binding.wishlistRecyclerView.setAdapter(adapter);
+        adapter.notifyDataSetChanged();
     }
 
     @Override
