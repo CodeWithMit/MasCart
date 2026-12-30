@@ -63,18 +63,33 @@ public class SignUpActivity extends AppCompatActivity {
         String password = binding.etRegisterPassword
                 .getText().toString();
 
+        boolean hasError = false;
         if (dbHelper.isEmailExists(email)){
             binding.etRegisterEmail.setError("Email already exists");
+            binding.etRegisterEmail.requestFocus();
+            hasError = true;
         }
         if (dbHelper.isContactExist(contact)){
             binding.etContact.setError("Contact already exists");
+            if (!hasError) {
+                binding.etContact.requestFocus();
+            }
+            hasError = true;
         }
-        dbHelper.registerUser(name,email,contact,password);
 
-        Ui.toast(this,"Registration Successful");
-        Intent intent=new Intent(this, LoginActivity.class);
-        startActivity(intent);
-        finish();
+        if (hasError) {
+            return;
+        }
+
+        boolean success = dbHelper.registerUser(name, email, contact, password);
+        if (success) {
+            Ui.toast(this, "Registration Successful");
+            Intent intent = new Intent(this, LoginActivity.class);
+            startActivity(intent);
+            finish();
+        } else {
+            Ui.toast(this, "Registration failed. Email or contact already exists.");
+        }
     }
 
     @Override

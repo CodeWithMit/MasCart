@@ -43,12 +43,19 @@ public class ForgotActivity extends AppCompatActivity {
         String email=Validation.value(binding.etForgotPasswordEmail);
         String password=Validation.value(binding.etForgotPassword);
 
-        if (dbHelper.isEmailExists(email)){
-            Ui.toast(this, "Email already exists ");
+        if (!dbHelper.isEmailExists(email)){
+            binding.etForgotPasswordEmail.setError("Email is not registered");
+            binding.etForgotPasswordEmail.requestFocus();
+            return;
         }
-        dbHelper.updatePassword(email, password);
-        finish();
 
+        boolean updated = dbHelper.updatePassword(email, password);
+        if (updated) {
+            Ui.toast(this, "Password updated successfully");
+            finish();
+        } else {
+            Ui.toast(this, "Failed to update password");
+        }
     }
 
     private boolean validateForm() {

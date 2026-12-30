@@ -74,6 +74,18 @@ public final class SessionManager {
                 )
                 .apply();
     }
+    public void upadateSession(String name,
+                               String email,
+                               String contact){
+
+
+        preferences.edit()
+                .putString(KEY_NAME, name)
+                .putString(KEY_EMAIL, email)
+                .putString(KEY_CONTACT, contact)
+                .apply();
+
+    }
 
     // Check whether session is valid
     public boolean isLoggedIn() {

@@ -3,6 +3,7 @@ package com.example.mascart.database;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
+import android.database.sqlite.SQLiteConstraintException;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
@@ -119,14 +120,63 @@ public class DBHelper extends SQLiteOpenHelper {
         }
     }
 
-    public void registerUser(String name, String email, String contact, String password) {
+    public boolean isContactExistForOtherUser(String contact, int userId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        try (Cursor cursor = db.query(
+                TABLE_USER,
+                new String[]{USER_COLUMN_ID},
+                USER_COLUMN_CONTACT + " = ? AND " + USER_COLUMN_ID + " != ?",
+                new String[]{contact, String.valueOf(userId)},
+                null,
+                null,
+                null
+        )) {
+            return cursor.moveToFirst();
+        }
+    }
+
+    public boolean isEmailExistsForOtherUser(String email, int userId) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        try (Cursor cursor = db.query(
+                TABLE_USER,
+                new String[]{USER_COLUMN_ID},
+                USER_COLUMN_EMAIL + " = ? AND " + USER_COLUMN_ID + " != ?",
+                new String[]{email, String.valueOf(userId)},
+                null,
+                null,
+                null
+        )) {
+            return cursor.moveToFirst();
+        }
+    }
+
+    public boolean registerUser(String name, String email, String contact, String password) {
         SQLiteDatabase db=this.getWritableDatabase();
         ContentValues contentValues=new ContentValues();
         contentValues.put(USER_COLUMN_NAME,name);
         contentValues.put(USER_COLUMN_EMAIL,email);
         contentValues.put(USER_COLUMN_CONTACT,contact);
         contentValues.put(USER_COLUMN_PASSWORD,password);
-        db.insert(TABLE_USER,null,contentValues);
+        try {
+            long rowId = db.insert(TABLE_USER, null, contentValues);
+            return rowId != -1;
+        } catch (SQLiteConstraintException e) {
+            return false;
+        }
+    }
+
+    public boolean updateUserProfile(int userId, String name, String email, String contact) {
+        SQLiteDatabase db = this.getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(USER_COLUMN_NAME, name);
+        values.put(USER_COLUMN_EMAIL, email);
+        values.put(USER_COLUMN_CONTACT, contact);
+        try {
+            int rows = db.update(TABLE_USER, values, USER_COLUMN_ID + " = ?", new String[]{String.valueOf(userId)});
+            return rows > 0;
+        } catch (SQLiteConstraintException e) {
+            return false;
+        }
     }
     public Cursor getUserByLogin(String email, String password) {
 

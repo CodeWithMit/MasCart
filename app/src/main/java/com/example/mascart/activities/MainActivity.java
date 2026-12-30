@@ -15,6 +15,7 @@ import com.example.mascart.databinding.ActivityMainBinding;
 import com.example.mascart.fragments.CartFragment;
 import com.example.mascart.fragments.HomeFragment;
 import com.example.mascart.fragments.ProfileFragment;
+import com.example.mascart.fragments.WishlistFragment;
 import com.example.mascart.utils.SessionManager;
 
 public class MainActivity extends AppCompatActivity {
@@ -44,6 +45,8 @@ public class MainActivity extends AppCompatActivity {
                 selectedFragment = new CartFragment();
             } else if (itemId==R.id.nav_profile) {
                 selectedFragment=new ProfileFragment();
+            } else if (itemId==R.id.nav_wishlist) {
+                selectedFragment=new WishlistFragment();
             }
 
             if (selectedFragment != null) {
