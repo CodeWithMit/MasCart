@@ -7,12 +7,15 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.fragment.app.FragmentManager;
-import androidx.viewpager2.widget.ViewPager2;
+import androidx.fragment.app.Fragment;
 
 import com.example.mascart.R;
-import com.example.mascart.adapters.MainPagerAdapter;
 import com.example.mascart.databinding.ActivityMainBinding;
+import com.example.mascart.fragments.CartFragment;
+import com.example.mascart.fragments.CategoryFragment;
+import com.example.mascart.fragments.HomeFragment;
+import com.example.mascart.fragments.ProfileFragment;
+import com.example.mascart.fragments.WishlistFragment;
 
 public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;
@@ -30,54 +33,41 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        // 1. Setup ViewPager2
-        MainPagerAdapter adapter = new MainPagerAdapter(this);
-        binding.viewPager.setAdapter(adapter);
-        binding.viewPager.setOffscreenPageLimit(3);
-
-        // 2. BottomNavigationView click -> Slide ViewPager2
-        binding.bottomNavigation.setOnItemSelectedListener(item -> {
-            if (getSupportFragmentManager().getBackStackEntryCount() > 0) {
-                getSupportFragmentManager().popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
+        if (savedInstanceState == null) {
+            loadFragment(new HomeFragment());
+        }
+        binding.bottomNavigation.setOnItemSelectedListener( item->{
+            Fragment fragment = null;
+            int id=item.getItemId();
+            if (id==R.id.nav_home){
+                fragment=new HomeFragment();
+            } else if (id==R.id.nav_category) {
+                fragment=new CategoryFragment();
+            } else if (id==R.id.nav_wishlist) {
+                fragment=new WishlistFragment();
+            } else if (id==R.id.nav_cart) {
+                fragment=new CartFragment();
+            } else if (id==R.id.nav_profile) {
+                fragment=new ProfileFragment();
             }
-            int itemId = item.getItemId();
-
-            if (itemId == R.id.nav_home) {
-                binding.viewPager.setCurrentItem(0, true);
-                return true;
-            } else if (itemId == R.id.nav_wishlist) {
-                binding.viewPager.setCurrentItem(1, true);
-                return true;
-            } else if (itemId == R.id.nav_cart) {
-                binding.viewPager.setCurrentItem(2, true);
-                return true;
-            } else if (itemId == R.id.nav_profile) {
-                binding.viewPager.setCurrentItem(3, true);
+            if (fragment != null) {
+                loadFragment(fragment);
                 return true;
             }
+
             return false;
         });
+        // Default Home Fragment
+        if (savedInstanceState == null) {
+            binding.bottomNavigation.setSelectedItemId(R.id.nav_home);
+        }
 
-        // 3. ViewPager2 swipe -> Update BottomNavigationView tab
-        binding.viewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
-            @Override
-            public void onPageSelected(int position) {
-                super.onPageSelected(position);
-                switch (position) {
-                    case 0:
-                        binding.bottomNavigation.getMenu().findItem(R.id.nav_home).setChecked(true);
-                        break;
-                    case 1:
-                        binding.bottomNavigation.getMenu().findItem(R.id.nav_wishlist).setChecked(true);
-                        break;
-                    case 2:
-                        binding.bottomNavigation.getMenu().findItem(R.id.nav_cart).setChecked(true);
-                        break;
-                    case 3:
-                        binding.bottomNavigation.getMenu().findItem(R.id.nav_profile).setChecked(true);
-                        break;
-                }
-            }
-        });
+    }
+    private void loadFragment(Fragment fragment) {
+
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.fragment_container, fragment)
+                .commit();
     }
 }
