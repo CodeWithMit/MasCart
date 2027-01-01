@@ -4,11 +4,88 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context=".fragments.CategoryFragment">
+   <LinearLayout
+       android:layout_width="match_parent"
+       android:layout_height="match_parent"
+       android:orientation="vertical">
+      <!-- Header -->
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="30dp"
+          android:gravity="center_vertical"
+          android:orientation="horizontal"
+          android:paddingHorizontal="16dp">
 
-    <!-- TODO: Update blank fragment layout -->
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:text="@string/hello_blank_fragment" />
+         <TextView
+             android:layout_width="0dp"
+             android:layout_height="wrap_content"
+             android:layout_weight="1"
+             android:text="All Categories"
+             android:textSize="21sp"
+             android:fontFamily="sans-serif-medium"/>
+      </LinearLayout>
+      <!-- Main Category Area -->
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="0dp"
+          android:layout_weight="1"
+          android:orientation="horizontal">
+
+         <!-- Left Sidebar -->
+         <androidx.recyclerview.widget.RecyclerView
+             android:id="@+id/Category_RecyclerView"
+             android:layout_width="0dp"
+             android:layout_weight="1"
+             android:layout_height="match_parent"
+             android:clipToPadding="false"
+             android:overScrollMode="never"
+           />
+
+         <View
+             android:layout_width="1dp"
+             android:layout_height="match_parent"
+             android:background="#E5E5E5"/>
+
+         <!-- Right Content -->
+         <androidx.core.widget.NestedScrollView
+             android:text="All Category"
+             android:layout_width="0dp"
+             android:layout_height="match_parent"
+             android:layout_weight="2"
+             android:fillViewport="true"
+             android:clipToPadding="false"
+             android:padding="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+               <!-- New Launches -->
+               <TextView
+                   android:id="@+id/tvsubcategory"
+                   android:layout_width="match_parent"
+                   android:layout_height="wrap_content"
+                   android:textSize="18sp"
+                   android:textStyle="bold"
+                   android:layout_marginTop="28dp"
+                   android:layout_marginBottom="14dp"/>
+
+               <androidx.recyclerview.widget.RecyclerView
+                   android:id="@+id/subcategory_RecyclerView"
+                   android:layout_width="match_parent"
+                   android:layout_height="wrap_content"
+                   android:nestedScrollingEnabled="false"
+                   android:overScrollMode="never"/>
+
+            </LinearLayout>
+
+         </androidx.core.widget.NestedScrollView>
+
+      </LinearLayout>
+
+
+   </LinearLayout>
+
+
 
 </FrameLayout>

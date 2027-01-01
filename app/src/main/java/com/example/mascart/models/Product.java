@@ -19,7 +19,6 @@ public class Product   {
     public  Product(){
     }
 
-
     public int getOriginalPrice() {
         return originalPrice;
     }

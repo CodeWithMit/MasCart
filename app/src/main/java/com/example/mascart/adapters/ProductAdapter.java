@@ -1,6 +1,7 @@
 package com.example.mascart.adapters;
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.Intent;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.style.StrikethroughSpan;
@@ -13,7 +14,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.mascart.fragments.ProductDetailFragment;
+import com.example.mascart.activities.ProductDetailActivity;
 import com.example.mascart.R;
 import com.example.mascart.models.Product;
 
@@ -70,16 +71,9 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
         holder.Product_Original_Price.setText(spannable);
         holder.Product_Discount_Price.setText("₹" + currentProduct.getDiscountPrice());
         holder.itemView.setOnClickListener(v -> {
-            ProductDetailFragment detailFragment=ProductDetailFragment.newInstance(currentProduct.getProduct_id());
-            if (context instanceof androidx.fragment.app.FragmentActivity) {
-                ((androidx.fragment.app.FragmentActivity) context)
-                        .getSupportFragmentManager()
-                        .beginTransaction()
-                        .replace(R.id.fragment_container, detailFragment)
-                        .addToBackStack(null)
-                        .commit();
-            }
-
+            Intent intent = new Intent(context, ProductDetailActivity.class);
+            intent.putExtra("product_id",currentProduct.getProduct_id());
+            context.startActivity(intent);
         });
 
     }

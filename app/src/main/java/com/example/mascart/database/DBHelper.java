@@ -9,15 +9,18 @@ import android.database.sqlite.SQLiteOpenHelper;
 
 import androidx.annotation.Nullable;
 
+import com.example.mascart.models.CategoryModel;
 import com.example.mascart.models.Product;
+import com.example.mascart.models.SubCategory;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class DBHelper extends SQLiteOpenHelper {
     private static volatile DBHelper instance;
     public static final String DATABASE_NAME="mascart.db";
-    public static final int DATABASE_VERSION = 3;
+    public static final int DATABASE_VERSION = 4;
     public static String TABLE_USER = "USERS";
     public static String USER_COLUMN_ID = "USER_ID";
     public static String USER_COLUMN_NAME = "USER_NAME";
@@ -34,11 +37,28 @@ public class DBHelper extends SQLiteOpenHelper {
     public static final String COL_PRODUCT_DESC = "PRODUCT_DESC";
     public static final String COL_ORIGINAL_PRICE = "ORIGINAL_PRICE";
     public static final String COL_DISCOUNT_PRICE = "DISCOUNT_PRICE";
-    public static final String COL_SUB_CATEGORY_ID = "SUB_CATEGORY_ID";
+
 
     // Wishlist Table
     public static final String TABLE_WISHLIST = "WISHLIST";
     public static final String COL_WISHLIST_ID = "WISHLIST_ID";
+
+
+    //Category Table;
+    public static final String TABLE_CATEGORY="CATEGORY";
+    public static final String COL_CATEGORY_ID="CATEGORY_ID";
+    public static final String COL_CATEGORY_NAME="CATEGORY_NAME";
+    public static final String COL_CATEGORY_IMAGE="CATEGORY_IMAGE";
+
+
+    //SubCategory Table
+    public static final String TABLE_SUB_CATEGORY="SUBCATEGORY";
+    public static final String COL_SUB_CATEGORY_ID = "SUB_CATEGORY_ID";
+    public static final String COL_SUB_CATEGORY_NAME = "SUB_CATEGORY_NAME";
+    public static final String COL_SUB_CATEGORY_IMAGE = "SUB_CATEGORY_IMAGE";
+
+
+
 
     private DBHelper(Context context) {
         super(context.getApplicationContext(), DATABASE_NAME, null, DATABASE_VERSION);
@@ -74,10 +94,22 @@ public class DBHelper extends SQLiteOpenHelper {
                 COL_WISHLIST_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
                 COL_PRODUCT_ID + " INTEGER NOT NULL, " +
                 USER_COLUMN_ID + " INTEGER NOT NULL)";
+        String createCategory= "CREATE TABLE IF NOT EXISTS " + TABLE_CATEGORY + " (" +
+                COL_CATEGORY_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                COL_CATEGORY_NAME + " TEXT NOT NULL UNIQUE, " +
+                COL_CATEGORY_IMAGE + " INTEGER NOT NULL)";
+        String createSubCategory= "CREATE TABLE IF NOT EXISTS " + TABLE_SUB_CATEGORY + " (" +
+                COL_SUB_CATEGORY_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                COL_SUB_CATEGORY_NAME + " TEXT NOT NULL UNIQUE, " +
+                COL_SUB_CATEGORY_IMAGE + " INTEGER NOT NULL, " +
+                COL_CATEGORY_ID + " INTEGER NOT NULL)";
+
 
         db.execSQL(createUserTable);
         db.execSQL(createProductTable);
         db.execSQL(createWishlistTable);
+        db.execSQL(createCategory);
+        db.execSQL(createSubCategory);
     }
 
     @Override
@@ -85,6 +117,8 @@ public class DBHelper extends SQLiteOpenHelper {
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_WISHLIST);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_PRODUCT);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_USER);
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_CATEGORY);
+        db.execSQL("DROP TABLE IF EXISTS " + TABLE_SUB_CATEGORY);
         onCreate(db);
     }
     public boolean isContactExist(String contact){
@@ -251,6 +285,22 @@ public class DBHelper extends SQLiteOpenHelper {
         }
         return list;
     }
+    public ArrayList<Product> getAllProductsBySubCategoryID(int subcategoryID) {
+        ArrayList<Product> list = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = null;
+
+        try {
+            cursor = db.rawQuery("SELECT * FROM " + TABLE_PRODUCT +" WHERE "+ COL_SUB_CATEGORY_ID+"="+subcategoryID, null);
+            while (cursor.moveToNext()) {
+                list.add(mapCursorToProduct(cursor));
+            }
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+        return list;
+    }
+
     private Product mapCursorToProduct(Cursor cursor) {
         // 1. Create an empty Product object
         Product product = new Product();
@@ -280,6 +330,7 @@ public class DBHelper extends SQLiteOpenHelper {
         }
         return null;
     }
+
     // =========================================================================
     // WISHLIST OPERATIONS
     // =========================================================================
@@ -341,4 +392,90 @@ public class DBHelper extends SQLiteOpenHelper {
         }
         return list;
     }
+
+
+    //category
+
+    public void seedDefaultCategory(List<CategoryModel> defaultCategory){
+        if (defaultCategory.isEmpty()) return;
+        SQLiteDatabase db = this.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            for (CategoryModel category:defaultCategory){
+                ContentValues contentValues=new ContentValues();
+                contentValues.put(COL_CATEGORY_NAME,category.getName());
+                contentValues.put(COL_CATEGORY_IMAGE,category.getImage());
+                db.insertWithOnConflict(TABLE_CATEGORY,null,contentValues,SQLiteDatabase.CONFLICT_IGNORE);
+            }
+            db.setTransactionSuccessful();
+        }finally {
+            db.endTransaction();
+        }
+
+
+    }
+
+    public ArrayList<CategoryModel> getAllCategory(){
+        ArrayList<CategoryModel> categoryModels=new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = null;
+        try{
+            cursor=db.rawQuery("SELECT * FROM "+TABLE_CATEGORY,null);
+           while (cursor.moveToNext()){
+                categoryModels.add(mapCursorToCategory(cursor));
+           }
+        }finally {
+            if (cursor != null) cursor.close();
+        }
+        return categoryModels;
+    }
+    private CategoryModel mapCursorToCategory(Cursor cursor){
+        CategoryModel categoryModel=new CategoryModel();
+        categoryModel.setId(cursor.getInt(0));
+        categoryModel.setName(cursor.getString(1));
+        categoryModel.setImage(cursor.getInt(2));
+        return  categoryModel;
+    }
+    public void seedDefaultSubCategory(List<SubCategory> defaultSubCategory){
+        if (defaultSubCategory.isEmpty()) return;
+        SQLiteDatabase db = this.getWritableDatabase();
+        db.beginTransaction();
+        try{
+            for (SubCategory subCategory:defaultSubCategory){
+                ContentValues contentValues=new ContentValues();
+                contentValues.put(COL_SUB_CATEGORY_NAME,subCategory.getSUB_CATEGORY_NAME());
+                contentValues.put(COL_SUB_CATEGORY_IMAGE,subCategory.getSUB_CATEGORY_IMAGE());
+                contentValues.put(COL_CATEGORY_ID,subCategory.getCATEGORY_ID());
+                db.insertWithOnConflict(TABLE_SUB_CATEGORY,null,contentValues,SQLiteDatabase.CONFLICT_IGNORE);
+            }
+            db.setTransactionSuccessful();
+        }finally {
+            db.endTransaction();
+        }
+    }
+
+    public ArrayList<SubCategory> getAllSubCategory() {
+        ArrayList<SubCategory> subCategoryModels = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = null;
+        try {
+            cursor = db.rawQuery("SELECT * FROM " + TABLE_SUB_CATEGORY, null);
+            while (cursor.moveToNext()) {
+                subCategoryModels.add(mapCursorToSubcategory(cursor));
+            }
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+        return subCategoryModels;
+    }
+
+   private SubCategory mapCursorToSubcategory(Cursor cursor){
+        SubCategory subCategory=new SubCategory();
+        subCategory.setSUB_CATEGORY_ID(cursor.getInt(0));
+        subCategory.setSUB_CATEGORY_NAME(cursor.getString(1));
+        subCategory.setSUB_CATEGORY_IMAGE(cursor.getInt(2));
+        subCategory.setCATEGORY_ID(cursor.getInt(3));
+
+        return subCategory;
+   }
 }

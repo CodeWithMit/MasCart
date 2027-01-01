@@ -52,12 +52,6 @@ public class WishlistFragment extends Fragment {
         adapter = new WishlistAdapter(requireContext(), products);
         binding.wishlistRecyclerView.setAdapter(adapter);
         refreshWishlist();
-
-        getParentFragmentManager().setFragmentResultListener(
-                ProductDetailFragment.RESULT_WISHLIST_UPDATED,
-                getViewLifecycleOwner(),
-                (requestKey, bundle) -> refreshWishlist()
-        );
     }
 
     @Override
