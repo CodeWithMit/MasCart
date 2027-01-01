@@ -1,5 +1,6 @@
 package com.example.mascart.adapters;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.view.LayoutInflater;
@@ -20,20 +21,16 @@ import java.util.ArrayList;
 public class SubCategoryAdapter extends RecyclerView.Adapter<SubCategoryAdapter.ViewHolder> {
     Context context;
     ArrayList<SubCategory> subCategories;
-//    private int[] idArray;
-//    private String[] nameArray;
-//    private int[] imageArray;
-//    public SubCategoryAdapter(Context context,int[]idArray, String[] nameArray, int[] imageArray){
-//        this.idArray=idArray;
-//        this.nameArray=nameArray;
-//        this.imageArray=imageArray;
-//        this.context=context;
-//    }
-
 
 public SubCategoryAdapter(Context context, ArrayList<SubCategory> subCategories){
     this.subCategories=subCategories;
     this.context=context;
+}
+
+@SuppressLint("NotifyDataSetChanged")
+public void setSubCategories(ArrayList<SubCategory> subCategories) {
+    this.subCategories = subCategories;
+    notifyDataSetChanged();
 }
     @NonNull
     @Override

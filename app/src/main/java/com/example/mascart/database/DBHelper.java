@@ -469,6 +469,21 @@ public class DBHelper extends SQLiteOpenHelper {
         return subCategoryModels;
     }
 
+    public ArrayList<SubCategory> getAllSubCategoryByCategoryID(int categoryID) {
+        ArrayList<SubCategory> subCategoryModels = new ArrayList<>();
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = null;
+        try {
+            cursor = db.rawQuery("SELECT * FROM " + TABLE_SUB_CATEGORY + " WHERE " + COL_CATEGORY_ID + " = ?", new String[]{String.valueOf(categoryID)});
+            while (cursor.moveToNext()) {
+                subCategoryModels.add(mapCursorToSubcategory(cursor));
+            }
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+        return subCategoryModels;
+    }
+
    private SubCategory mapCursorToSubcategory(Cursor cursor){
         SubCategory subCategory=new SubCategory();
         subCategory.setSUB_CATEGORY_ID(cursor.getInt(0));

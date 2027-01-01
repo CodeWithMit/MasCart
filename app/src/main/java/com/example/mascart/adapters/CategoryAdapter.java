@@ -17,13 +17,20 @@ import androidx.recyclerview.widget.RecyclerView.Adapter;
 import java.util.ArrayList;
 
 public class CategoryAdapter extends Adapter<CategoryAdapter.ViewHolder> {
-    Context context;
+    public interface OnCategoryClickListener {
+        void onCategoryClick(CategoryModel category);
+    }
 
-    ArrayList<CategoryModel> categories;
-public CategoryAdapter(Context context, ArrayList<CategoryModel> categories) {
-    this.categories=categories;
-    this.context=context;
-}
+    private Context context;
+    private ArrayList<CategoryModel> categories;
+    private OnCategoryClickListener listener;
+    private int selectedPosition = 0;
+
+    public CategoryAdapter(Context context, ArrayList<CategoryModel> categories, OnCategoryClickListener listener) {
+        this.categories = categories;
+        this.context = context;
+        this.listener = listener;
+    }
 
     @NonNull
     @Override
@@ -43,11 +50,21 @@ public CategoryAdapter(Context context, ArrayList<CategoryModel> categories) {
 
     @Override
     public void onBindViewHolder(@NonNull CategoryAdapter.ViewHolder holder, int position) {
-        holder.image.setImageResource(categories.get(position).getImage());
-        holder.textView.setText(categories.get(position).getName());
+        CategoryModel category = categories.get(position);
+        holder.image.setImageResource(category.getImage());
+        holder.textView.setText(category.getName());
 
         holder.itemView.setOnClickListener(v -> {
-
+            int previousPosition = selectedPosition;
+            int currentPosition = holder.getBindingAdapterPosition();
+            if (currentPosition != RecyclerView.NO_POSITION) {
+                selectedPosition = currentPosition;
+                notifyItemChanged(previousPosition);
+                notifyItemChanged(selectedPosition);
+                if (listener != null) {
+                    listener.onCategoryClick(category);
+                }
+            }
         });
 
     }

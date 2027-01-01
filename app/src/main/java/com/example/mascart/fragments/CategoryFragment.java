@@ -27,7 +27,6 @@ public class CategoryFragment extends Fragment {
     private FragmentCategoryBinding binding;
     private DBHelper dbHelper;
     protected final ArrayList<CategoryModel> categoryModels=new ArrayList<>();
-    protected final ArrayList<SubCategory> subCategories =new ArrayList<>();
     protected ArrayList<CategoryModel>defaultCategory(){
         ArrayList<CategoryModel> c=new ArrayList<>();
         c.add(new CategoryModel("Electronics",R.drawable.electronics));
@@ -64,21 +63,32 @@ public class CategoryFragment extends Fragment {
         return binding.getRoot();
     }
 
+    private SubCategoryAdapter subCategoryAdapter;
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         categoryModels.clear();
         categoryModels.addAll(dbHelper.getAllCategory());
-        subCategories.clear();
-        subCategories.addAll(dbHelper.getAllSubCategory());
 
         binding.CategoryRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-        CategoryAdapter adapter=new CategoryAdapter(requireContext(),categoryModels);
+        CategoryAdapter adapter = new CategoryAdapter(requireContext(), categoryModels, this::loadSubCategoriesForCategory);
         binding.CategoryRecyclerView.setAdapter(adapter);
 
-        binding.subcategoryRecyclerView.setLayoutManager(new GridLayoutManager(requireContext(),2 ));
-        SubCategoryAdapter subCategoryAdapter=new SubCategoryAdapter(requireContext(),subCategories);
+        binding.subcategoryRecyclerView.setLayoutManager(new GridLayoutManager(requireContext(), 2));
+        subCategoryAdapter = new SubCategoryAdapter(requireContext(), new ArrayList<>());
         binding.subcategoryRecyclerView.setAdapter(subCategoryAdapter);
+
+        if (!categoryModels.isEmpty()) {
+            loadSubCategoriesForCategory(categoryModels.get(0));
+        }
+    }
+
+    private void loadSubCategoriesForCategory(CategoryModel category) {
+        if (category == null) return;
+        binding.tvsubcategory.setText(category.getName());
+        ArrayList<SubCategory> list = dbHelper.getAllSubCategoryByCategoryID(category.getId());
+        subCategoryAdapter.setSubCategories(list);
     }
 
 }
